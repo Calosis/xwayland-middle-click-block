@@ -3,7 +3,45 @@
 Stops standard middle-click paste in XWayland apps on KDE Plasma and GNOME.
 Middle-click still opens links and closes tabs. Ctrl+C and Ctrl+V work as usual.
 
-## Install or update
+## Install the Fedora RPM (x86_64)
+
+Download the Fedora 44 RPM from [GitHub Releases](https://github.com/Calosis/xwayland-middle-click-block/releases/latest).
+If switching from the per-user installer, run `./install.sh --uninstall` from
+that installation first. From the download folder in your Wayland session, run
+
+```sh
+sudo dnf install ./xwayland-middle-click-block-*.x86_64.rpm
+systemctl --user daemon-reload
+/usr/bin/xwayland-middle-click-block --check
+systemctl --user enable --now xwayland-middle-click-block.service
+```
+
+Enable the service separately for each user. For the optional settings below,
+replace `~/.local/bin/` with `/usr/bin/`. Restore any JetBrains settings before
+removing the RPM. Each user should disable the service before removal.
+
+```sh
+systemctl --user disable --now xwayland-middle-click-block.service
+sudo dnf remove xwayland-middle-click-block
+```
+
+## Build and release
+
+On Fedora, install the build tools and run the script as your regular user.
+
+```sh
+sudo dnf install rpm-build rust cargo gcc tar gzip
+./rpm.sh
+```
+
+Find the RPM under `target/rpm/<architecture>/`. Use `./package.sh` for the
+portable archive. [GitHub Actions](https://github.com/Calosis/xwayland-middle-click-block/actions)
+builds both on pushes and pull requests. To publish, update the version in
+`Cargo.toml` and `Cargo.lock`, commit, and push a matching tag such as `v0.1.0`.
+After both jobs pass, GitHub Releases publishes the unsigned RPM, archive and
+`SHA256SUMS`. Run `sha256sum -c SHA256SUMS` with all three files together.
+
+## Install or update without an RPM
 
 Run from this folder in a Wayland desktop terminal, without sudo.
 

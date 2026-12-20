@@ -24,3 +24,51 @@ jobs:
         with:
           name: linux-x86_64
           path: target/*.tar.gz
+
+  rpm:
+    runs-on: ubuntu-latest
+    container: fedora:44
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: dnf install -y rpm-build rust cargo gcc tar gzip
+      - run: ./rpm.sh
+      - name: Test RPM installation and removal
+        run: |
+          name=xwayland-middle-click-block
+          dnf install -y target/rpm/x86_64/*.rpm
+          rpm -V "$name"
+          grep -Fx "ExecStart=/usr/bin/$name" "/usr/lib/systemd/user/$name.service"
+          "/usr/bin/$name" --help
+          rpm -e "$name"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fedora-x86_64
+          path: target/rpm/x86_64/*.rpm
+          if-no-files-found: error
+
+  release:
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    needs: [check, rpm]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check tag against Cargo version
+        run: |
+          version=$(sed -n 's/^version = "\(.*\)"$/\1/p' Cargo.toml)
+          test "$GITHUB_REF_NAME" = "v$version"
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Publish release
+        working-directory: dist
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha256sum *.rpm *.tar.gz > SHA256SUMS
+          gh release create "$GITHUB_REF_NAME" --verify-tag --generate-notes \
+            --title "XWayland Middle Click Block $GITHUB_REF_NAME" \
+            *.rpm *.tar.gz SHA256SUMS
