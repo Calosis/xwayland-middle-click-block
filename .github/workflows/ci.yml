@@ -1,0 +1,26 @@
+name: Linux
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y libx11-6 libxfixes3 xvfb desktop-file-utils
+      - run: rustup component add rustfmt clippy
+      - run: cargo fmt --check
+      - run: cargo clippy --locked --all-targets -- -D warnings
+      - run: cargo test --locked
+      - run: cargo build --release --locked
+      - run: python3 tests/selection.py
+      - run: desktop-file-validate xwayland-middle-click-block.desktop
+      - run: ./package.sh
+      - run: ./tests/install.sh
+      - run: ./tests/firefox.sh
+      - run: python3 tests/jetbrains.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux-x86_64
+          path: target/*.tar.gz

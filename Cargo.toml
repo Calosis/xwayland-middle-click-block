@@ -1,0 +1,8 @@
+[package]
+name = "xwayland-middle-click-block"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.77"
+
+[profile.release]
+strip = true

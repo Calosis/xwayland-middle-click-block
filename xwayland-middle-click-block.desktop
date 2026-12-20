@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=XWayland Middle Click Block
+Comment=Clear the X11 primary selection while keeping middle clicks available
+Exec=sh -c "exec \\"\\$HOME/.local/bin/xwayland-middle-click-block\\""
+Terminal=false

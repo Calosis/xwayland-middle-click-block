@@ -1,0 +1,15 @@
+[Unit]
+Description=Suppress XWayland PRIMARY selection paste
+PartOf=graphical-session.target
+After=graphical-session-pre.target
+StartLimitIntervalSec=60
+StartLimitBurst=6
+
+[Service]
+Type=exec
+ExecStart=%h/.local/bin/xwayland-middle-click-block
+Restart=on-failure
+RestartSec=5s
+
+[Install]
+WantedBy=graphical-session.target
