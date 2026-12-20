@@ -8,8 +8,8 @@ Source0:        %{name}-%{version}.tar.gz
 BuildRequires:  cargo
 BuildRequires:  rust >= 1.77
 BuildRequires:  gcc
-Requires:       libX11
-Requires:       libXfixes
+BuildRequires:  libX11
+BuildRequires:  libXfixes
 Requires:       systemd
 Suggests:       python3 >= 3.9
 

@@ -30,7 +30,7 @@ sudo dnf remove xwayland-middle-click-block
 On Fedora, install the build tools and run the script as your regular user.
 
 ```sh
-sudo dnf install rpm-build rust cargo gcc tar gzip
+sudo dnf install rpm-build rust cargo gcc tar gzip libX11 libXfixes
 ./rpm.sh
 ```
 

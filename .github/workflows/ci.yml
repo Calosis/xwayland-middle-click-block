@@ -7,7 +7,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - run: sudo apt-get update && sudo apt-get install -y libx11-6 libxfixes3 xvfb desktop-file-utils
       - run: rustup component add rustfmt clippy
       - run: cargo fmt --check
@@ -20,7 +20,7 @@ jobs:
       - run: ./tests/install.sh
       - run: ./tests/firefox.sh
       - run: python3 tests/jetbrains.py
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: linux-x86_64
           path: target/*.tar.gz
@@ -30,8 +30,8 @@ jobs:
     container: fedora:44
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-      - run: dnf install -y rpm-build rust cargo gcc tar gzip
+      - uses: actions/checkout@v6
+      - run: dnf install -y rpm-build rust cargo gcc tar gzip libX11 libXfixes
       - run: ./rpm.sh
       - name: Test RPM installation and removal
         run: |
@@ -41,7 +41,7 @@ jobs:
           grep -Fx "ExecStart=/usr/bin/$name" "/usr/lib/systemd/user/$name.service"
           "/usr/bin/$name" --help
           rpm -e "$name"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: fedora-x86_64
           path: target/rpm/x86_64/*.rpm
@@ -54,12 +54,12 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - name: Check tag against Cargo version
         run: |
           version=$(sed -n 's/^version = "\(.*\)"$/\1/p' Cargo.toml)
           test "$GITHUB_REF_NAME" = "v$version"
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v7
         with:
           path: dist
           merge-multiple: true
