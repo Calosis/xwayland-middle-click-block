@@ -18,6 +18,7 @@ cat > "bin/$name" <<'MOCK'
 case "$*" in
     --check) ;;
     "--firefox block") touch "$HOME/firefox" ;;
+    "--discord block") touch "$HOME/discord" ;;
     "--jetbrains block") touch "$HOME/jetbrains" ;;
     *) exit 1 ;;
 esac
@@ -37,8 +38,10 @@ cmp "$name.service" "$service"
 test -x "$binary"
 grep -Fx -- "--user enable $name.service" "$HOME/calls"
 test ! -e "$HOME/firefox"
+test ! -e "$HOME/discord"
 test ! -e "$HOME/jetbrains"
-./install.sh --firefox --jetbrains
+./install.sh --firefox --jetbrains --discord
+test -f "$HOME/discord"
 test -f "$HOME/jetbrains"
 test -f "$HOME/firefox"
 test "$(grep -Fxc -- "--user restart $name.service" "$HOME/calls")" = 2

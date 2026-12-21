@@ -14,7 +14,7 @@ fail() {
 }
 
 case ${1:-install} in
-    install|--firefox|--jetbrains) ;;
+    install|--firefox|--discord|--jetbrains) ;;
     --uninstall)
         if [ -f "$service" ]; then
             systemctl --user disable --now "$unit"
@@ -27,13 +27,13 @@ case ${1:-install} in
         rm -f "$binary"
         echo "Removed $name. Any manually launched copy will exit at logout."
         exit 0 ;;
-    -h|--help) echo "Usage: ./install.sh [--firefox] [--jetbrains] or ./install.sh --uninstall"; exit 0 ;;
-    *) fail "Usage: ./install.sh [--firefox] [--jetbrains] or ./install.sh --uninstall" ;;
+    -h|--help) echo "Usage: ./install.sh [--firefox] [--discord] [--jetbrains] or ./install.sh --uninstall"; exit 0 ;;
+    *) fail "Usage: ./install.sh [--firefox] [--discord] [--jetbrains] or ./install.sh --uninstall" ;;
 esac
 
 for option in "$@"; do
     case "$option" in
-        --firefox|--jetbrains|install) ;;
+        --firefox|--discord|--jetbrains|install) ;;
         *) fail "Unknown option: $option" ;;
     esac
 done

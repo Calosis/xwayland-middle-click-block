@@ -123,20 +123,36 @@ fn run(check: bool, allow_x11: bool) -> Result<(), &'static str> {
 fn main() -> ExitCode {
     let (mut check, mut allow_x11) = (false, false);
     let args: Vec<_> = env::args().skip(1).collect();
-    if args.first().is_some_and(|arg| arg == "--jetbrains") {
-        if !(2..=3).contains(&args.len()) || !matches!(args[1].as_str(), "block" | "allow") {
-            eprintln!("Usage: --jetbrains block|allow [IDE_CONFIG_DIR]");
+    if matches!(
+        args.first().map(String::as_str),
+        Some("--jetbrains" | "--discord")
+    ) {
+        let discord = args[0] == "--discord";
+        let script = if discord {
+            include_str!("discord.py")
+        } else {
+            include_str!("jetbrains.py")
+        };
+        if !(2..=3).contains(&args.len())
+            || (discord && args.len() != 2)
+            || !matches!(args[1].as_str(), "block" | "allow")
+        {
+            if discord {
+                eprintln!("Usage: --discord block|allow");
+            } else {
+                eprintln!("Usage: --jetbrains block|allow [IDE_CONFIG_DIR]");
+            }
             return ExitCode::from(2);
         }
         return match std::process::Command::new("python3")
-            .args(["-I", "-c", include_str!("jetbrains.py")])
+            .args(["-I", "-c", script])
             .args(&args[1..])
             .status()
         {
             Ok(status) if status.success() => ExitCode::SUCCESS,
             Ok(_) => ExitCode::FAILURE,
             Err(e) => {
-                eprintln!("JetBrains settings require Python 3.9 or newer: {e}");
+                eprintln!("These settings require Python 3.9 or newer: {e}");
                 ExitCode::FAILURE
             }
         };
@@ -161,6 +177,7 @@ fn main() -> ExitCode {
                     --check      Verify display support without changing selections\n\
                     --allow-x11  Also permit displays without the XWAYLAND extension\n\
                     --firefox block|allow [PROFILE_DIR]  Set Firefox paste on startup and exit\n\
+                    --discord block|allow  Configure native Wayland Discord launchers and exit\n\
                     --jetbrains block|allow [IDE_CONFIG_DIR]  Change IDE editor and terminal paste and exit"
                 );
                 return ExitCode::SUCCESS;

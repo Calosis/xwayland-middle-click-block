@@ -58,6 +58,26 @@ If you need build tools on Fedora, run this first. Skip `rust cargo` if you use 
 sudo dnf install rust cargo gcc glibc-devel libX11 libXfixes xorg-x11-server-Xwayland
 ```
 
+## Discord (optional)
+
+Run `./install.sh --discord` to disable middle-click paste in native
+Wayland Discord. Combine options with `./install.sh --firefox --discord --jetbrains`.
+This option requires Python 3.9+ and a native `discord.desktop` launcher.
+Flatpak and wrapper commands are unsupported.
+
+| Action | Command |
+| --- | --- |
+| Apply or refresh the patch | `~/.local/bin/xwayland-middle-click-block --discord block` |
+| Undo the patch before uninstalling | `~/.local/bin/xwayland-middle-click-block --discord allow` |
+
+**Quit Discord from the tray and reopen it from the app menu** after changes.
+The patch sets `--ozone-platform=wayland` and
+`--blink-settings=middleClickPasteAllowed=false` in your user launcher
+and existing login entry. It leaves system files and login preferences alone.
+Run `block` again if Discord rewrites its login entry. The `allow` command
+restores commands changed by the patch and removes an unchanged user copy
+created by it. Flags you already set manually remain in place.
+
 ## Firefox (optional)
 
 Run `./install.sh --firefox` to also disable paste in Firefox, including native Wayland.

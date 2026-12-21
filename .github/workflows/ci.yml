@@ -20,6 +20,7 @@ jobs:
       - run: ./tests/install.sh
       - run: ./tests/firefox.sh
       - run: python3 tests/jetbrains.py
+      - run: python3 tests/discord.py
       - uses: actions/upload-artifact@v6
         with:
           name: linux-x86_64
